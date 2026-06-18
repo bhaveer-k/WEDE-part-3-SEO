@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="R&M convience shop">
+        <meta name="author" content="bhaveer kooverjee">
+        <meta name="keywords" content="HTML, CSS and JavaScript">
+        <title>products</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <img src="Images/R&M logo.png" >
+           
+                
+                    <nav align="left">
+                    <a href="home.html">home</a>
+                    <a href="about us.html">about.us</a>
+                    <a href="products.html">products</a>
+                    <a href="location.html">location</a>
+                    <a href="contact.html">contact</a>
+                    </nav>
+                    </header>
+        <main>
+            <ul class="gallery-grid" id="gallery">
+                <li><button class="gallery-item" data-index="0"><img src="Images/broom.png" alt="Broom"></button></li>
+                <li><button class="gallery-item" data-index="1"><img src="Images/cleaning products.png" alt="Cleaning products"></button></li>
+                <li><button class="gallery-item" data-index="2"><img src="Images/flower.png" alt="Flower"></button></li>
+                <li><button class="gallery-item" data-index="3"><img src="Images/lays.png" alt="Lays"></button></li>
+                <li><button class="gallery-item" data-index="4"><img src="Images/melrose.png" alt="Melrose"></button></li>
+                <li><button class="gallery-item" data-index="5"><img src="Images/noodles.png" alt="Noodles"></button></li>
+            </ul>
+
+        <button id="backToTopBtn" title="Back to top">↑</button>
+                </main>
+                <footer>&copy ST10507924</footer>
+                <script>
+                    var backBtn = document.getElementById('backToTopBtn');
+                    window.addEventListener('scroll', function() {
+                        if (window.scrollY > 200) {
+                            backBtn.style.display = 'block';
+                        } else {
+                            backBtn.style.display = 'none';
+                        }
+                    });
+                    backBtn.addEventListener('click', function() {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                </script>
+
+                <div class="lightbox" id="lightbox" aria-hidden="true">
+                    <div class="lightbox-content">
+                        <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+                        <button class="lightbox-prev" id="lightboxPrev" aria-label="Previous">◀</button>
+                        <img class="lightbox-img" id="lightboxImg" src="" alt="">
+                        <button class="lightbox-next" id="lightboxNext" aria-label="Next">▶</button>
+                        <div class="lightbox-caption" id="lightboxCaption"></div>
+                    </div>
+                </div>
+
+                <script>
+                (function(){
+                    var galleryButtons = document.querySelectorAll('.gallery-item');
+                    var images = Array.prototype.map.call(galleryButtons, function(btn){ return btn.querySelector('img').src; });
+                    var alts = Array.prototype.map.call(galleryButtons, function(btn){ return btn.querySelector('img').alt || ''; });
+                    var lightbox = document.getElementById('lightbox');
+                    var lbImg = document.getElementById('lightboxImg');
+                    var lbCaption = document.getElementById('lightboxCaption');
+                    var lbClose = document.getElementById('lightboxClose');
+                    var lbPrev = document.getElementById('lightboxPrev');
+                    var lbNext = document.getElementById('lightboxNext');
+                    var current = 0;
+
+                    function openLightbox(i){
+                        current = i;
+                        lbImg.src = images[current];
+                        lbImg.alt = alts[current] || '';
+                        lbCaption.textContent = alts[current] || '';
+                        lightbox.classList.add('open');
+                        lightbox.setAttribute('aria-hidden', 'false');
+                        document.body.style.overflow = 'hidden';
+                    }
+                    function closeLightbox(){
+                        lightbox.classList.remove('open');
+                        lightbox.setAttribute('aria-hidden', 'true');
+                        lbImg.src = '';
+                        document.body.style.overflow = '';
+                    }
+                    function showPrev(){ current = (current - 1 + images.length) % images.length; openLightbox(current); }
+                    function showNext(){ current = (current + 1) % images.length; openLightbox(current); }
+
+                    galleryButtons.forEach(function(btn, idx){
+                        btn.addEventListener('click', function(e){ e.preventDefault(); openLightbox(idx); });
+                    });
+                    lbClose.addEventListener('click', closeLightbox);
+                    lbPrev.addEventListener('click', function(e){ e.stopPropagation(); showPrev(); });
+                    lbNext.addEventListener('click', function(e){ e.stopPropagation(); showNext(); });
+                    lightbox.addEventListener('click', function(e){ if (e.target === lightbox) closeLightbox(); });
+                    document.addEventListener('keydown', function(e){ if (!lightbox.classList.contains('open')) return; if (e.key === 'Escape') closeLightbox(); if (e.key === 'ArrowLeft') showPrev(); if (e.key === 'ArrowRight') showNext(); });
+                })();
+                </script>
+
+                <!-- Chat widget -->
+                <div class="chat-widget" id="chatWidget">
+                    <button id="chatToggle" class="chat-toggle" aria-expanded="false">Chat</button>
+                    <div class="chat-panel" id="chatPanel" aria-hidden="true">
+                        <div class="chat-header">Ask about products <button id="chatClose" class="chat-close" aria-label="Close">×</button></div>
+                        <div class="chat-messages" id="chatMessages"></div>
+                        <form id="chatForm" class="chat-form">
+                            <input type="text" id="chatInput" placeholder="Ask a question..." aria-label="Chat message" required />
+                            <button type="submit">Send</button>
+                        </form>
+                    </div>
+                </div>
+
+                <script>
+                (function(){
+                    var toggle = document.getElementById('chatToggle');
+                    var panel = document.getElementById('chatPanel');
+                    var close = document.getElementById('chatClose');
+                    var form = document.getElementById('chatForm');
+                    var input = document.getElementById('chatInput');
+                    var messages = document.getElementById('chatMessages');
+
+                    // Backend strategy: if a `firebase-config.js` file is present that sets
+                    // `window.FIREBASE_CONFIG`, this page will initialize Firestore and
+                    // store/load messages there. Otherwise it falls back to a local
+                    // auto-responder (no external services required).
+
+                    function appendMessage(text, cls, id){
+                        var d = document.createElement('div');
+                        d.className = 'msg ' + (cls||'');
+                        d.textContent = text;
+                        d.dataset.msgId = id || '';
+                        messages.appendChild(d);
+                        messages.scrollTop = messages.scrollHeight;
+                    }
+
+                    toggle.addEventListener('click', function(){
+                        panel.classList.toggle('open');
+                        var open = panel.classList.contains('open');
+                        toggle.setAttribute('aria-expanded', open);
+                        panel.setAttribute('aria-hidden', !open);
+                    });
+                    close.addEventListener('click', function(){
+                        panel.classList.remove('open');
+                        toggle.setAttribute('aria-expanded', false);
+                        panel.setAttribute('aria-hidden', true);
+                    });
+
+                    // Try to load firebase-config.js if present
+                    async function tryLoadFirebaseConfig() {
+                        try {
+                            var res = await fetch('firebase-config.js', {cache: 'no-store'});
+                            if (!res.ok) return null;
+                            var js = await res.text();
+                            var s = document.createElement('script');
+                            s.type = 'text/javascript';
+                            s.text = js;
+                            document.head.appendChild(s);
+                            return window.FIREBASE_CONFIG || null;
+                        } catch (e) {
+                            return null;
+                        }
+                    }
+
+                    // Initialize Firestore (compat) and wire up real-time sync
+                    function initFirebaseAndSync() {
+                        // load compat SDKs
+                        var s1 = document.createElement('script');
+                        s1.src = 'https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js';
+                        document.head.appendChild(s1);
+                        var s2 = document.createElement('script');
+                        s2.src = 'https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js';
+                        document.head.appendChild(s2);
+                        s2.onload = function(){
+                            try {
+                                firebase.initializeApp(window.FIREBASE_CONFIG);
+                                var db = firebase.firestore();
+                                var col = db.collection('product_chat');
+
+                                // Listen for updates
+                                col.orderBy('ts').limit(200).onSnapshot(function(snapshot){
+                                    messages.innerHTML = '';
+                                    snapshot.forEach(function(doc){
+                                        var data = doc.data();
+                                        appendMessage(data.text, data.sender === 'user' ? 'user' : '', doc.id);
+                                    });
+                                });
+
+                                // On submit, write message to Firestore
+                                form.addEventListener('submit', function(e){
+                                    e.preventDefault();
+                                    var v = input.value.trim();
+                                    if(!v) return;
+                                    col.add({ text: v, sender: 'user', ts: firebase.firestore.FieldValue.serverTimestamp() });
+                                    input.value = '';
+                                    // simple client-side responder that also writes to Firestore
+                                    setTimeout(function(){
+                                        var reply = autoReplyFor(v);
+                                        col.add({ text: reply, sender: 'bot', ts: firebase.firestore.FieldValue.serverTimestamp() });
+                                    }, 800);
+                                });
+                            } catch (err) {
+                                console.error('Firebase init error', err);
+                                fallbackLocal();
+                            }
+                        };
+                    }
+
+                    // Very small rule-based auto-responder for demo purposes
+                    function autoReplyFor(text){
+                        var t = text.toLowerCase();
+                        if (t.indexOf('price') !== -1 || t.indexOf('cost') !== -1) return 'Prices vary by product — which item are you asking about?';
+                        if (t.indexOf('stock') !== -1 || t.indexOf('available') !== -1) return 'We update stock frequently. Which product do you want to check?';
+                        if (t.indexOf('shipping') !== -1 || t.indexOf('deliver') !== -1) return 'We offer local pickup and delivery — send your location or contact us.';
+                        return 'Thanks — we received your question. A staff member will reply shortly.';
+                    }
+
+                    // Fallback local responder (no persistence)
+                    function fallbackLocal(){
+                        messages.innerHTML = '';
+                        form.removeEventListener && form.removeEventListener('submit', null);
+                        form.addEventListener('submit', function(e){
+                            e.preventDefault();
+                            var v = input.value.trim();
+                            if(!v) return;
+                            appendMessage(v, 'user');
+                            input.value = '';
+                            setTimeout(function(){
+                                appendMessage(autoReplyFor(v));
+                            }, 700);
+                        });
+                    }
+
+                    // Start: try Firebase, otherwise fallback to local
+                    tryLoadFirebaseConfig().then(function(cfg){
+                        if (cfg && Object.keys(cfg).length) {
+                            initFirebaseAndSync();
+                        } else {
+                            fallbackLocal();
+                        }
+                    });
+
+                })();
+                </script>
+
+                </body>
+                </html>

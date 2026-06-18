@@ -1,0 +1,26 @@
+# R&M Convenience Shop - SEO Robots Configuration
+User-agent: *
+Allow: /
+Allow: /*.html
+Allow: /css/
+Allow: /images/
+Allow: /js/
+
+# Disallow private/admin areas
+Disallow: /admin/
+Disallow: /private/
+Disallow: /temp/
+
+# Crawl delay to avoid overloading server
+Crawl-delay: 1
+
+# Sitemap location
+Sitemap: https://www.rmshop.co.za/sitemap.xml
+
+# Google Search Console
+User-agent: Googlebot
+Allow: /
+
+# Bing Search Engine
+User-agent: Bingbot
+Allow: /

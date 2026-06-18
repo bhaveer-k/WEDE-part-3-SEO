@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R&M Convenience Shop - Live Preview</title>
+<style>
+    :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --text: #111827;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --accent: #9c5e32;
+        --accent-dark: #7a4a28;
+        --shadow: 0 24px 80px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.6;
+    }
+
+    .demo-banner {
+        background: #111827;
+        color: #f8fafc;
+        text-align: center;
+        font-size: 0.95rem;
+        padding: 12px 20px;
+        letter-spacing: 0.02em;
+    }
+
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 24px 32px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .logo-placeholder {
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1rem;
+        border-radius: 18px;
+        box-shadow: 0 14px 30px rgba(156, 94, 50, 0.18);
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+
+    nav a {
+        text-decoration: none;
+        color: var(--text);
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: color 0.2s ease;
+    }
+
+    nav a:hover,
+    nav a.active-link {
+        color: var(--accent);
+    }
+
+    .menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 26px;
+        cursor: pointer;
+    }
+
+    main {
+        max-width: 1120px;
+        margin: 32px auto;
+        padding: 0 24px 48px;
+    }
+
+    .page-section {
+        background: var(--surface);
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+        padding: 32px;
+        margin-bottom: 32px;
+    }
+
+    .page-section h1,
+    .page-section h2 {
+        margin-top: 0;
+        color: var(--text);
+    }
+
+    .page-section h1 {
+        font-size: clamp(2rem, 3vw, 3rem);
+    }
+
+    .page-section h2 {
+        font-size: clamp(1.5rem, 2vw, 2.25rem);
+    }
+
+    p,
+    li {
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.8;
+    }
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .product-grid .img-placeholder {
+        height: 110px;
+        margin: 0;
+    }
+
+    .rounded-photo {
+        width: 100%;
+        max-width: 300px;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 28px;
+        box-shadow: 0 16px 35px rgba(15, 23, 42, 0.14);
+    }
+
+    .map-pic {
+        width: 100%;
+        max-width: 500px;
+        height: 260px;
+        object-fit: cover;
+        border-radius: 24px;
+        box-shadow: 0 16px 35px rgba(15, 23, 42, 0.14);
+    }
+
+    .contact-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .contact-list li {
+        margin-bottom: 1rem;
+    }
+
+    .contact-list a {
+        color: var(--accent);
+    }
+
+    #storeStatus {
+        text-align: center;
+        background: #ecfdf5;
+        color: #065f46;
+        font-weight: 700;
+        padding: 14px;
+        border-radius: 16px;
+        margin-bottom: 24px;
+    }
+
+    footer {
+        text-align: center;
+        padding: 24px;
+        background: var(--surface);
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        margin-bottom: 24px;
+    }
+
+    #backToTopBtn {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--accent);
+        color: #ffffff;
+        border: none;
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+        cursor: pointer;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+    }
+
+    .lightbox-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.85);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lightbox-overlay.show {
+        display: flex;
+    }
+
+    .lightbox-overlay .enlarged {
+        width: 320px;
+        height: 320px;
+        font-size: 22px;
+    }
+
+    .lightbox-overlay .close-btn {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        color: #fff;
+        font-size: 36px;
+        cursor: pointer;
+    }
+
+    @media (max-width: 760px) {
+        header {
+            padding: 18px 20px;
+            align-items: flex-start;
+        }
+
+        nav {
+            width: 100%;
+            justify-content: flex-start;
+        }
+
+        .rounded-photo,
+        .map-pic {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .product-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">Live preview - all features are wired up exactly as in your script.js. Resize the window narrow to test the mobile menu.</div>
+
+<header>
+    <div class="logo-placeholder">R&M</div>
+    <nav id="mainNav">
+     <a href="home.html">home</a>
+                    <a href="about 
+                    us.html">about.us</a>
+                    <a href="products.html">products</a>
+                    <a href="location.html">location</a>
+                    <a href="contact.html">contact</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="page-section" id="page-home">
+        <h1>grab, go, enjoy</h1>
+        <h2>where your convenience is our priority</h2>
+        <img align="center" src="Images/home page image.jpg">
+        <div class="img-placeholder hero" data-label="Home page hero image">Home page hero image</div>
+    </section>
+
+    <section class="page-section" id="page-about">
+        <h1><u>about us</u></h1>
+        <p>We are a small business that provides access to daily essentials like snacks, drinks, toiletries, cleaning products and much more. We operate Monday to Monday as well as public holidays. We are located in a residential area which makes it easier for the community to come and shop by us. We are a family run business and give back to our community.</p>
+        <img align="center" src="Images/shop pic1.png" >
+        <div class="img-placeholder shop-pic" data-label="Shop photo">Shop photo</div>
+    </section>
+
+    <section class="page-section" id="page-products">
+        <h1>our products</h1>
+        <ul>
+            <li><img src="Images/broom.png" class="rounded-photo"></li>
+            <li><img src="Images/cleaning products.png" class="rounded-photo"></li>
+            <li><img src="Images/flower.png" class="rounded-photo"></li>
+            <li><img src="Images/lays.png" class="rounded-photo"></li>
+            <li><img src="Images/melrose.png" class="rounded-photo"></li>
+            <li><img src="Images/noodles.png" class="rounded-photo"></li>
+        </ul>
+    </section>
+
+    <section class="page-section" id="page-location">
+        <h1>location</h1>
+        <img src="Images/location 2.png" class="rounded-photo">
+        <p>We are located in Lenasia extension 1 on 63 Flamingo street.</p>
+        <div class="img-placeholder map-pic" data-label="Map / location image">Map / location image</div>
+        <p style="text-align:center;"><a href="https://maps.app.goo.gl/KUgRbTbMgNmPemDG6" target="_blank" rel="noopener">live location</a></p>
+    </section>
+
+    <section class="page-section" id="page-contact">
+        <h1><u>contact us</u></h1>
+        <ul class="contact-list">
+            <li>Phone: 081 564 5655</li>
+            <li>Email: <a href="mailto:R&M@gmail.com">R&M@gmail.com</a></li>
+            <li>Address: 63 Flamingo Street, Lenasia Extension 1</li>
+            <li><a href="https://maps.app.goo.gl/KUgRbTbMgNmPemDG6" target="_blank" rel="noopener">Live location</a></li>
+        </ul>
+    </section>
+
+</main>
+
+<footer>&copy; ST10507924</footer>
+
+<script>
+function injectExtras() {
+    var backBtn = document.createElement('button');
+    backBtn.id = 'backToTopBtn';
+    backBtn.innerHTML = '&uarr;';
+    backBtn.setAttribute('aria-label', 'Back to top');
+    document.body.appendChild(backBtn);
+
+    window.addEventListener('scroll', function () {
+        backBtn.style.display = (window.scrollY > 200) ? 'block' : 'none';
+    });
+    backBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    var overlay = document.createElement('div');
+    overlay.className = 'lightbox-overlay';
+    overlay.innerHTML = '<span class="close-btn">&times;</span><div class="img-placeholder enlarged"></div>';
+    document.body.appendChild(overlay);
+    var enlarged = overlay.querySelector('.enlarged');
+    var closeBtn = overlay.querySelector('.close-btn');
+
+    document.querySelectorAll('.img-placeholder').forEach(function (box) {
+        if (box.classList.contains('enlarged')) return;
+        box.addEventListener('click', function () {
+            enlarged.textContent = box.getAttribute('data-label');
+            overlay.classList.add('show');
+        });
+    });
+    closeBtn.addEventListener('click', function () { overlay.classList.remove('show'); });
+    overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) overlay.classList.remove('show');
+    });
+}
+
+function setupNav() {
+    var nav = document.getElementById('mainNav');
+    var toggleBtn = document.createElement('button');
+    toggleBtn.className = 'menu-toggle';
+    toggleBtn.innerHTML = '&#9776;';
+    toggleBtn.setAttribute('aria-label', 'Toggle navigation menu');
+    nav.parentNode.insertBefore(toggleBtn, nav);
+    toggleBtn.addEventListener('click', function () { nav.classList.toggle('nav-open'); });
+
+    var links = nav.querySelectorAll('a');
+    links.forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            var page = link.getAttribute('data-page');
+            document.querySelectorAll('.page-section').forEach(function (sec) {
+                sec.classList.remove('active');
+            });
+            document.getElementById('page-' + page).classList.add('active');
+            links.forEach(function (l) { l.classList.remove('active-link'); });
+            link.classList.add('active-link');
+            nav.classList.remove('nav-open');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+}
+
+function makeContactClickable() {
+    document.querySelectorAll('.contact-list li').forEach(function (item) {
+        var text = item.textContent.trim();
+        if (/^0\d{2}\s?\d{3}\s?\d{4}$/.test(text)) {
+            item.innerHTML = '<a href="tel:' + text.replace(/\s/g, '') + '">' + text + '</a>';
+        } else if (/^[\w.-]+@[\w.-]+\.\w+$/.test(text)) {
+            item.innerHTML = '<a href="mailto:' + text + '">' + text + '</a>';
+        }
+    });
+}
+
+function showStoreStatus() {
+    var home = document.getElementById('page-home');
+    var statusDiv = document.createElement('div');
+    statusDiv.id = 'storeStatus';
+    var now = new Date();
+    var formatted = now.toLocaleDateString('en-ZA', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+    statusDiv.textContent = "We're open today! It's currently " + formatted + ".";
+    home.insertBefore(statusDiv, home.firstChild);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('page-home').classList.add('active');
+    document.querySelector('nav a[data-page="home"]').classList.add('active-link');
+    setupNav();
+    injectExtras();
+    makeContactClickable();
+    showStoreStatus();
+});
+</script>
+
+</body>
+</html>
